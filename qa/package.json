@@ -1,0 +1,11 @@
+{
+  "name": "bpp23-command-center-qa",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
