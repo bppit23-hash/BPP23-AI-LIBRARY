@@ -7,6 +7,22 @@ stage=out/'site'
 stage.mkdir(exist_ok=False)
 policy=json.loads((root/'qa/staging-allowlist.json').read_text())
 manifest=[]
+def safe_destination(name):
+    if not isinstance(name, str) or not name or '\\' in name:
+        raise ValueError('Invalid staging path')
+    rel = pathlib.PurePosixPath(name)
+    if rel.is_absolute() or any(part in ('..', '.') for part in name.split('/')) or ':' in name:
+        raise ValueError('Unsafe staging path: '+name)
+    dest = stage / rel
+    if not dest.resolve().is_relative_to(stage.resolve()) or dest.exists():
+        raise ValueError('Unsafe or duplicate staging destination: '+name)
+    for parent in (dest, *dest.parents):
+        if parent == stage:
+            break
+        if parent.is_symlink():
+            raise ValueError('Symlink staging destination: '+name)
+    return dest
+
 # Public Learning copies only: originals and certified baselines stay unchanged.
 public_modules = {
     'festival/index.html', 'food-video/index.html',
@@ -28,13 +44,13 @@ for name in policy['core_files']:
             html,n=re.subn(r'(</style>\s*)(?=<main\b)',lambda m:m.group(1)+notice,html,count=1,flags=re.I)
         if n != 1: raise ValueError('Missing safe notice insertion point: '+name)
         data=html.encode('utf-8')
-    dest=stage/name
+    dest=safe_destination(name)
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_bytes(data)
     manifest.append({'path':name,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)})
 # Explicit holding pages prevent broken navigation without publishing unreviewed modules.
 for name in policy['held_routes']:
-    dest=stage/name
+    dest=safe_destination(name)
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text('<!doctype html><html lang="th"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Staging review pending</title><h1>โมดูลนี้รอตรวจสอบก่อนเผยแพร่</h1><p>ชุดทดสอบเท่านั้น ไม่ใช่ระบบงานจริง</p></html>',encoding='utf-8')
     data=dest.read_bytes()
@@ -42,7 +58,7 @@ for name in policy['held_routes']:
 for name,source in policy.get('demo_routes',{}).items():
     src=root/source
     assert src.is_file() and not src.is_symlink() and src.resolve().is_relative_to(root)
-    dest=stage/name
+    dest=safe_destination(name)
     assert not dest.exists() and dest.resolve().is_relative_to(stage)
     dest.parent.mkdir(parents=True,exist_ok=True)
     data=src.read_bytes()
