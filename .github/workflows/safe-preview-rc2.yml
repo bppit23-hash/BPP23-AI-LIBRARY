@@ -1,0 +1,68 @@
+name: Safe Preview Package RC2
+on:
+  push:
+    branches: ['release/command-center-v3.0-rc2']
+    paths: ['.github/workflows/safe-preview-rc2.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0905de7c3b447eda8c1d012e0091f05be96796fd
+          persist-credentials: false
+      - name: Build and verify exact payload
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, zipfile, subprocess, json
+          root=pathlib.Path('command-center')
+          names=['app.js','gallery.css','gallery.html','gallery.js','icons.svg','index.html','premium.css','prompt.css','prompt.html','prompt.js','safe-demo.html','style.css']
+          names += ['public-learning/'+x+'/index.html' for x in ['academy','cinematic-intro','cinematic-outro','festival','food-video','smart-3d-visual','smart-finance','smart-infographic']]
+          expected={'command-center/'+x for x in names}
+          actual={str(p) for p in root.rglob('*') if p.is_file()}
+          assert actual==expected,(actual-expected,expected-actual)
+          assert len(expected)==20
+          out=pathlib.Path('release-output');out.mkdir()
+          manifest={}
+          archive=out/'BPP23-V3-RC2.zip'
+          with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+              for name in sorted(expected):
+                  p=pathlib.Path(name)
+                  assert not p.is_symlink()
+                  data=p.read_bytes()
+                  assert data==subprocess.check_output(['git','show','HEAD:'+name])
+                  manifest[name]=hashlib.sha256(data).hexdigest()
+                  z.writestr(name,data)
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              assert set(z.namelist())==expected and len(z.namelist())==20
+              for name in expected:
+                  assert hashlib.sha256(z.read(name)).hexdigest()==manifest[name]
+              z.extractall('preview-root')
+          (out/'SHA256-MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          (out/'SHA256SUMS.txt').write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+'  '+archive.name+'\n')
+          print('PASS: exact 20 files, ZIP integrity and SHA256 verification')
+          PY
+      - name: Isolated loopback preview smoke test
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory preview-root > /tmp/bpp23-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/command-center/ > /dev/null
+          python3 - <<'PY'
+          import json, urllib.request, hashlib
+          m=json.load(open('release-output/SHA256-MANIFEST.json'))
+          for name,digest in m.items():
+              with urllib.request.urlopen('http://127.0.0.1:8765/'+name) as r:
+                  assert r.status==200 and hashlib.sha256(r.read()).hexdigest()==digest
+          print('PASS: 20/20 isolated HTTP routes and content hashes')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BPP23-RC2-safe-preview
+          path: release-output/
+          retention-days: 7
