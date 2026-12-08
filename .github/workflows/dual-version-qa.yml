@@ -1,0 +1,28 @@
+name: Dual Version Regression QA
+on:
+  push:
+    branches: ['release/command-center-v3.0-rc1']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+        working-directory: qa
+      - run: npx playwright install --with-deps chromium
+        working-directory: qa
+      - run: npx playwright test --workers=2
+        working-directory: qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dual-version-evidence
+          path: qa/test-results
+          retention-days: 7
