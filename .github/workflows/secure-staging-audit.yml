@@ -26,3 +26,28 @@ jobs:
           name: secure-staging-audit
           path: ${{ runner.temp }}/staging-audit/
           retention-days: 7
+      - name: Verify and extract actual staging ZIP
+        run: python3 qa/staging/verify-package.py "$RUNNER_TEMP/staging-audit/package/clean-staging-candidate.zip" "$RUNNER_TEMP/staging-extracted"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install acceptance dependencies
+        working-directory: qa
+        run: npm install
+      - name: Install Chromium
+        working-directory: qa
+        run: npx playwright install --with-deps chromium
+      - name: Run acceptance against extracted ZIP
+        working-directory: qa
+        env:
+          STAGING_ROOT: ${{ runner.temp }}/staging-extracted
+        run: npx playwright test --config=playwright.staging.config.cjs --workers=2
+      - name: Upload acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-acceptance
+          path: |
+            qa/staging-results/
+            qa/staging-report/
+          retention-days: 7
