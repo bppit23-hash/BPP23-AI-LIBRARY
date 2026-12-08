@@ -1,7 +1,7 @@
 name: Dual Version Regression QA
 on:
   push:
-    branches: ['release/command-center-v3.0-rc1']
+    branches: ['release/command-center-v3.0-rc1', 'release/command-center-v3.0-rc2']
 permissions:
   contents: read
 jobs:
