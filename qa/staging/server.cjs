@@ -1,0 +1,4 @@
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const root=fs.realpathSync(process.env.STAGING_ROOT);
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+http.createServer((req,res)=>{try{let p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!p.startsWith(root+path.sep)&&p!==root)throw Error();if(fs.statSync(p).isDirectory())p=path.join(p,'index.html');p=fs.realpathSync(p);if(!p.startsWith(root+path.sep)||!fs.statSync(p).isFile())throw Error();res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');res.setHeader('X-Content-Type-Options','nosniff');fs.createReadStream(p).pipe(res)}catch{res.writeHead(404);res.end('Not found')}}).listen(8765,'127.0.0.1');
