@@ -35,7 +35,7 @@ jobs:
           count=0
           for project in desktop tablet mobile; do
             for page in index gallery prompt; do
-              if test -f "visual/baselines/$project/$page.html.png"; then count=$((count+1)); fi
+              if test -f "visual/baselines/$project/$page-html.png"; then count=$((count+1)); fi
             done
           done
           if [ "$count" -eq 9 ]; then
