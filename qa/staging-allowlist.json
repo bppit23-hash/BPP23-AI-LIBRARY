@@ -14,16 +14,16 @@
     "festival/index.html",
     "food-video/index.html",
     "cinematic-intro/index.html",
-    "cinematic-outro/index.html"
+    "cinematic-outro/index.html",
+    "learning/ui-components/index.html",
+    "smart-finance/index.html"
   ],
   "held_routes": [
     "index.html",
     "smart-3d-visual/index.html",
     "smart-infographic/index.html",
     "data-analytics/index.html",
-    "smart-finance/index.html",
-    "smart-finance-community/index.html",
-    "learning/ui-components/index.html"
+    "smart-finance-community/index.html"
   ],
   "release_blockers": [
     "Manual review of legacy scripts and images including metadata",
