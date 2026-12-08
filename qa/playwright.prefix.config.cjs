@@ -1,0 +1,1 @@
+const {defineConfig}=require('@playwright/test');const base=require('./playwright.config.cjs');module.exports=defineConfig({...base,testMatch:'pages-prefix.spec.cjs',outputDir:'prefix-results',webServer:{command:'python3 prefix-server.py',url:'http://127.0.0.1:8765/BPP23-AI-LIBRARY/',reuseExistingServer:false}});
