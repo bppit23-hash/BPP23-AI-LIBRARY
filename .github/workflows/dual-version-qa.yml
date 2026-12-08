@@ -20,9 +20,13 @@ jobs:
         working-directory: qa
       - run: npx playwright test --workers=2
         working-directory: qa
+      - run: npx playwright test --config=playwright.prefix.config.cjs --workers=2
+        working-directory: qa
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: dual-version-evidence
-          path: qa/test-results
+          path: |
+            qa/test-results
+            qa/prefix-results
           retention-days: 7
