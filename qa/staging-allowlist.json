@@ -1,0 +1,34 @@
+{
+  "core_files": [
+    "command-center/app.js",
+    "command-center/gallery.css",
+    "command-center/gallery.html",
+    "command-center/gallery.js",
+    "command-center/icons.svg",
+    "command-center/index.html",
+    "command-center/premium.css",
+    "command-center/prompt.css",
+    "command-center/prompt.html",
+    "command-center/prompt.js",
+    "command-center/style.css"
+  ],
+  "held_routes": [
+    "index.html",
+    "festival/index.html",
+    "smart-3d-visual/index.html",
+    "smart-infographic/index.html",
+    "cinematic-intro/index.html",
+    "cinematic-outro/index.html",
+    "food-video/index.html",
+    "data-analytics/index.html",
+    "smart-finance/index.html",
+    "smart-finance-community/index.html",
+    "learning/ui-components/index.html"
+  ],
+  "release_blockers": [
+    "Manual review of legacy scripts and images including metadata",
+    "Separate staging origin and privacy notice review",
+    "Functional and visual QA against final package",
+    "Explicit publication approval"
+  ]
+}
