@@ -17,6 +17,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/staging-audit"
           python3 qa/staging-audit.py "$RUNNER_TEMP/staging-audit"
+      - name: Build quarantined staging candidate
+        run: python3 qa/build-staging.py "$RUNNER_TEMP/staging-audit/package"
       - name: Upload audit evidence (no deployment)
         if: always()
         uses: actions/upload-artifact@v4
