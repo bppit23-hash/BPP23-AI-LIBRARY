@@ -20,16 +20,19 @@
     "smart-3d-visual/index.html",
     "smart-infographic/index.html"
   ],
-  "held_routes": [
-    "index.html",
-    "data-analytics/index.html",
-    "smart-finance-community/index.html"
-  ],
+  "held_routes": [],
   "release_blockers": [
     "Manual review of legacy scripts and images including metadata",
     "Separate staging origin and privacy notice review",
     "Functional and visual QA against final package",
     "Explicit publication approval",
-    "Four restored modules are source-reviewed only; runtime and public-use privacy review pending"
-  ]
+    "Four restored modules are source-reviewed only; runtime and public-use privacy review pending",
+    "Three demo routes are substitutes, not full legacy functionality; original assets and scripts remain excluded",
+    "Verify actual hosting origin before any publication"
+  ],
+  "demo_routes": {
+    "index.html": "qa/staging-overrides/index.html",
+    "data-analytics/index.html": "qa/staging-overrides/data-analytics.html",
+    "smart-finance-community/index.html": "qa/staging-overrides/community-finance.html"
+  }
 }
