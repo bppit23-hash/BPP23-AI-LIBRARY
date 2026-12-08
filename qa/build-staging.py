@@ -7,10 +7,24 @@ stage=out/'site'
 stage.mkdir(exist_ok=False)
 policy=json.loads((root/'qa/staging-allowlist.json').read_text())
 manifest=[]
+# Public Learning copies only: originals and certified baselines stay unchanged.
+public_modules = {
+    'festival/index.html', 'food-video/index.html',
+    'cinematic-intro/index.html', 'cinematic-outro/index.html',
+    'learning/ui-components/index.html', 'smart-finance/index.html',
+    'smart-3d-visual/index.html', 'smart-infographic/index.html',
+}
+notice = '<aside role="note" style="padding:12px;margin:12px;border:1px solid #b49a58;border-radius:8px">เพื่อการเรียนรู้เท่านั้น ใช้ข้อมูลสาธารณะหรือข้อมูลสมมติและภาพที่ได้รับอนุญาต ห้ามใส่ข้อมูลส่วนบุคคล ข้อมูลราชการที่ไม่เปิดเผย หรือข้อมูลการเงินจริง ตรวจสอบก่อนคัดลอกไปยัง AI ภายนอก</aside>'
+import re
 for name in policy['core_files']:
     src=root/name
     assert src.is_file() and not src.is_symlink() and src.resolve().is_relative_to(root)
     data=src.read_bytes()
+    if name in public_modules:
+        html=data.decode('utf-8')
+        html,n=re.subn(r'(<body\b[^>]*>)',lambda m:m.group(1)+notice,html,count=1,flags=re.I)
+        if n != 1: raise ValueError('Missing body: '+name)
+        data=html.encode('utf-8')
     dest=stage/name
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_bytes(data)
