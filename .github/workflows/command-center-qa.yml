@@ -28,6 +28,37 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run desktop tablet and mobile QA
         run: npm test -- --workers=2
+      - name: Visual regression or baseline candidate
+        shell: bash
+        run: |
+          set -eu
+          count=0
+          for project in desktop tablet mobile; do
+            for page in index gallery prompt; do
+              if test -f "visual/baselines/$project/$page.html.png"; then count=$((count+1)); fi
+            done
+          done
+          if [ "$count" -eq 9 ]; then
+            npx playwright test -c playwright.visual.config.cjs --workers=2 --update-snapshots=none
+          elif [ "$count" -eq 0 ]; then
+            echo "::warning::Visual baseline not approved. Generating candidate images only."
+            npx playwright test -c playwright.visual.config.cjs --workers=2 --update-snapshots=all
+            echo "::warning::Candidate generation is not visual regression approval."
+          else
+            echo "::error::Incomplete visual baseline set"
+            exit 1
+          fi
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: command-center-visual-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            qa/visual/baselines/
+            qa/visual-results/
+            qa/visual-report/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
