@@ -1,0 +1,74 @@
+name: Certified Visual Baseline Import
+on:
+  push:
+    branches:
+      - feature/command-center-v3.0
+    paths:
+      - '.github/workflows/certified-baseline-import.yml'
+permissions:
+  contents: read
+jobs:
+  certify:
+    if: github.event.before == '2b19172e0c0650673a8a61cf70595fca2a274682'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve exact approved artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api repos/bppit23-hash/BPP23-AI-LIBRARY/actions/artifacts/16130759805/zip > "$RUNNER_TEMP/approved.zip"
+          echo "7b8a84bca4448bcf42b5152af13bab9e323dcbe8de7382c3416496480249303d  $RUNNER_TEMP/approved.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import os, zipfile, pathlib
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'approved.zip') as z:
+              for project in ('desktop','tablet','mobile'):
+                  for page in ('index','gallery','prompt'):
+                      name=f'visual/baselines/{project}/{page}-html.png'
+                      data=z.read(name)
+                      assert data.startswith(bytes.fromhex('89504e470d0a1a0a'))
+                      target=pathlib.Path('qa')/name
+                      assert not target.exists()
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      target.write_bytes(data)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and test approved baseline
+        working-directory: qa
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm test -- --workers=2
+          npx playwright test -c playwright.visual.config.cjs --workers=2 --update-snapshots=none
+      - name: Commit only the nine verified PNGs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git add qa/visual/baselines/
+          test "$(git diff --cached --name-only | wc -l)" -eq 9
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build 01.7.3: certify nine approved Run 19 visual baselines"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/feature/command-center-v3.0
+      - name: Upload certification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: certified-visual-evidence
+          path: |
+            qa/visual/baselines/
+            qa/visual-results/
+            qa/visual-report/
+            qa/playwright-report/
+          retention-days: 7
