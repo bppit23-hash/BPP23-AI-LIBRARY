@@ -23,7 +23,10 @@ for name in policy['core_files']:
     if name in public_modules:
         html=data.decode('utf-8')
         html,n=re.subn(r'(<body\b[^>]*>)',lambda m:m.group(1)+notice,html,count=1,flags=re.I)
-        if n != 1: raise ValueError('Missing body: '+name)
+        # Two legacy HTML documents use an implicit body after their style block.
+        if n == 0 and name in {'festival/index.html', 'smart-infographic/index.html'}:
+            html,n=re.subn(r'(</style>\s*)(?=<main\b)',lambda m:m.group(1)+notice,html,count=1,flags=re.I)
+        if n != 1: raise ValueError('Missing safe notice insertion point: '+name)
         data=html.encode('utf-8')
     dest=stage/name
     dest.parent.mkdir(parents=True,exist_ok=True)
