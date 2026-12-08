@@ -15,8 +15,10 @@ for p in paths:
         if row['included'] and (row['active_elements'] or row['external_or_event_attributes']): raise ValueError('Included SVG requires review')
     else:
         with Image.open(p) as im:
-            row.update(format=im.format,size=list(im.size),metadata_keys=sorted(im.info.keys()),exif_tag_ids=sorted(im.getexif().keys()),gps_present=34853 in im.getexif())
             im.verify()
+        with Image.open(p) as im:
+            exif=im.getexif()
+            row.update(format=im.format,size=list(im.size),metadata_keys=sorted(im.info.keys()),exif_tag_ids=sorted(exif.keys()),gps_present=34853 in exif)
         if row['included']: raise ValueError('Unexpected raster in package')
     rows.append(row)
 (out/'asset-review.json').write_text(json.dumps(rows,indent=2))
