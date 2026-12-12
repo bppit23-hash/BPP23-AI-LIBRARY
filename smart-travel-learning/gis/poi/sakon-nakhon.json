@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "provinceCode": "47",
+  "provinceName": "สกลนคร",
+  "coordinateSystem": "EPSG:4326",
+  "status": "draft",
+  "places": [
+    {
+      "id": "wat-phra-that",
+      "name": "พระธาตุเชิงชุม",
+      "topic": "ศาสนาและวัฒนธรรม",
+      "coordinates": null,
+      "source": null,
+      "status": "pending-verification"
+    },
+    {
+      "id": "nong-han",
+      "name": "หนองหาร",
+      "topic": "ระบบนิเวศแหล่งน้ำ",
+      "coordinates": null,
+      "source": null,
+      "status": "pending-verification"
+    },
+    {
+      "id": "phu-phan-museum",
+      "name": "พิพิธภัณฑ์ภูพาน",
+      "topic": "ภูมิปัญญาท้องถิ่น",
+      "coordinates": null,
+      "source": null,
+      "status": "pending-verification"
+    },
+    {
+      "id": "pha-daen",
+      "name": "วัดถ้ำผาแด่น",
+      "topic": "ภูมิประเทศและศิลปะ",
+      "coordinates": null,
+      "source": null,
+      "status": "pending-verification"
+    },
+    {
+      "id": "tha-rae",
+      "name": "ชุมชนท่าแร่",
+      "topic": "สถาปัตยกรรม",
+      "coordinates": null,
+      "source": null,
+      "status": "pending-verification"
+    },
+    {
+      "id": "phu-phan-park",
+      "name": "อุทยานแห่งชาติภูพาน",
+      "topic": "การอนุรักษ์ธรรมชาติ",
+      "coordinates": null,
+      "source": null,
+      "status": "pending-verification"
+    }
+  ]
+}
